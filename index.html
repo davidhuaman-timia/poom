@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PESADILLA DE BOLSILLO 3D</title>
+<title>POOM</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html,body { width:100%; height:100%; background:#05060a; overflow:hidden; font-family:'Segoe UI',system-ui,sans-serif; }
@@ -60,7 +60,8 @@
   <canvas id="game" width="480" height="270"></canvas>
 
   <div id="ui-title" class="overlay">
-    <h1 class="title">Pesadilla<br>de Bolsillo 3D</h1>
+    <h1 class="title">POOM</h1>
+    <div class="tiny" style="letter-spacing:6px; color:#7cf7ff; margin-top:-10px;">PESADILLA DE BOLSILLO 3D</div>
     <div class="sub">Las criaturitas de bolsillo se han vuelto locas y han invadido la estación.
     Recorre los pasillos, <b>captúralas a tiros de energía</b>, encuentra la tarjeta de acceso
     y enfréntate a <b>MEGAVOLT</b> para llegar al portal de salida.</div>
@@ -98,7 +99,7 @@
 <script>
 'use strict';
 /* =========================================================
-   PESADILLA DE BOLSILLO 3D
+   POOM — pesadilla de bolsillo 3D
    FPS raycasting estilo shooter clásico de los 90, con
    criaturitas de bolsillo originales en vez de monstruos.
    Todo procedural: texturas, sprites y sonido.
@@ -138,6 +139,10 @@ function buildGrid(){
   grid[14][8]='3'; grid[17][11]='3';
   grid[13][24]='4'; grid[18][26]='4';
   grid[25][10]='5'; grid[25][22]='5';
+  // pósters noventeros
+  grid[0][5]='C'; grid[5][0]='6'; grid[10][3]='7';
+  grid[0][22]='8'; grid[13][16]='7'; grid[13][31]='9';
+  grid[10][20]='9'; grid[31][20]='W'; grid[21][27]='W';
   // jugador
   grid[2][2]='P';
   // criaturas: a=Chispi b=Flamber c=Burbu d=Bumu B=MEGAVOLT
@@ -492,14 +497,114 @@ function makeItemSprites(){
   texCaptureOrb=c;
 }
 
+/* =====================  PÓSTERS NOVENTEROS  ===================== */
+function posterBase(baseChar, paper, cb){
+  const c=mkCanvas(TS,TS), g=c.getContext('2d');
+  g.drawImage(wallTex[baseChar],0,0);
+  g.save();
+  g.translate(32,32); g.rotate(rnd(-0.035,0.035)); g.translate(-32,-32);
+  g.fillStyle=paper;
+  g.fillRect(8,6,48,52);
+  g.strokeStyle='rgba(0,0,0,.45)'; g.lineWidth=1.5; g.strokeRect(8,6,48,52);
+  g.fillStyle='rgba(0,0,0,.12)'; g.fillRect(8,50,48,8);
+  cb(g);
+  // celo en las esquinas
+  g.fillStyle='rgba(255,255,255,.35)';
+  g.fillRect(5,4,10,6); g.fillRect(49,4,10,6);
+  g.restore();
+  return c;
+}
+function makePosters(){
+  // recreativa
+  wallTex['6']=posterBase('1','#0d0d16',g=>{
+    g.textAlign='center';
+    g.fillStyle='#ff3fd8'; g.font='bold 11px monospace';
+    g.fillText('ARCADE',32,20);
+    g.strokeStyle='#7cf7ff'; g.lineWidth=1; g.strokeRect(13,10,38,13);
+    g.fillStyle='#333'; g.fillRect(24,40,16,8);
+    g.strokeStyle='#888'; g.lineWidth=2;
+    g.beginPath(); g.moveTo(32,40); g.lineTo(32,32); g.stroke();
+    g.fillStyle='#ff4a5e'; g.beginPath(); g.arc(32,30,4,0,TAU); g.fill();
+    g.fillStyle='#ffe94a'; g.font='bold 9px monospace';
+    g.fillText('25¢',32,56);
+  });
+  // videoclub
+  wallTex['7']=posterBase('3','#f5ecd8',g=>{
+    g.textAlign='center';
+    g.fillStyle='#c22222'; g.font='bold 12px sans-serif';
+    g.fillText('VIDEO',32,20); g.fillText('CLUB',32,32);
+    g.fillStyle='#111'; g.fillRect(16,38,32,13);
+    g.fillStyle='#fff'; g.beginPath(); g.arc(24,44.5,3.5,0,TAU); g.arc(40,44.5,3.5,0,TAU); g.fill();
+    g.fillStyle='#111'; g.beginPath(); g.arc(24,44.5,1.5,0,TAU); g.arc(40,44.5,1.5,0,TAU); g.fill();
+    g.fillStyle='#555'; g.font='bold 6px sans-serif';
+    g.fillText('ESTRENOS VHS',32,57);
+  });
+  // concierto
+  wallTex['8']=posterBase('2','#2a1445',g=>{
+    g.textAlign='center';
+    g.fillStyle='#ffe94a'; g.font='bold 12px sans-serif';
+    g.fillText("GIRA '96",32,19);
+    g.fillStyle='#ff3fd8'; g.font='bold 8px sans-serif';
+    g.fillText('LOS BOLSILLOS',32,30);
+    g.strokeStyle='#7cf7ff'; g.lineWidth=2;
+    g.beginPath(); g.moveTo(24,50); g.lineTo(42,38); g.stroke();
+    g.fillStyle='#7cf7ff';
+    g.beginPath(); g.ellipse(23,51,6,4.5,-0.55,0,TAU); g.fill();
+    g.fillStyle='#fff';
+    [[14,40],[48,44],[18,54],[46,53],[38,34]].forEach(p=>g.fillRect(p[0],p[1],1.6,1.6));
+  });
+  // anuncio de PC
+  wallTex['9']=posterBase('4','#e8e0c8',g=>{
+    g.textAlign='center';
+    g.fillStyle='#222'; g.font='bold 10px sans-serif';
+    g.fillText('MEGA PC',32,17);
+    g.fillStyle='#d8d0b8'; g.fillRect(18,21,28,22);
+    g.strokeStyle='#888'; g.lineWidth=1; g.strokeRect(18,21,28,22);
+    g.fillStyle='#2244cc'; g.fillRect(21,24,22,15);
+    g.fillStyle='#7cf7ff'; g.fillRect(23,26,12,2); g.fillRect(23,30,8,2); g.fillRect(23,34,15,2);
+    g.fillStyle='#d8d0b8'; g.fillRect(26,43,12,3);
+    g.fillStyle='#c22222'; g.font='bold 8px sans-serif';
+    g.fillText('486 · 66MHz',32,55);
+  });
+  // criaturas de bolsillo
+  wallTex['C']=posterBase('1','#12325e',g=>{
+    g.textAlign='center';
+    g.fillStyle='#ffe94a'; g.font='bold 9px sans-serif';
+    g.fillText('¡CAPTÚRALAS',32,16); g.fillText('YA!',32,26);
+    g.drawImage(creatureFrames.a[0],10,29,15,15);
+    g.drawImage(creatureFrames.c[0],25,31,15,15);
+    g.drawImage(creatureFrames.b[0],40,29,15,15);
+    g.fillStyle='#7cf7ff'; g.font='bold 6px sans-serif';
+    g.fillText('EDICIÓN BOLSILLO',32,55);
+  });
+  // se busca
+  wallTex['W']=posterBase('5','#e5d5a8',g=>{
+    g.textAlign='center';
+    g.fillStyle='#3a2410'; g.font='bold 10px serif';
+    g.fillText('SE BUSCA',32,16);
+    g.drawImage(creatureFrames.B[0],20,17,24,24);
+    g.fillStyle='#7a1a10'; g.font='bold 8px serif';
+    g.fillText('MEGAVOLT',32,48);
+    g.fillStyle='#3a2410'; g.font='7px serif';
+    g.fillText('RECOMPENSA 5000',32,56);
+  });
+}
+
 /* =====================  AUDIO PROCEDURAL  ===================== */
-let AC=null, masterGain=null, musicGain=null, noiseBuf=null, musicOn=true;
+let AC=null, masterGain=null, musicGain=null, leadGain=null, noiseBuf=null, musicOn=true;
 function initAudio(){
   if(AC) return;
   try{
     AC = new (window.AudioContext||window.webkitAudioContext)();
     masterGain = AC.createGain(); masterGain.gain.value=0.5; masterGain.connect(AC.destination);
-    musicGain = AC.createGain(); musicGain.gain.value=0.16; musicGain.connect(masterGain);
+    musicGain = AC.createGain(); musicGain.gain.value=0.18; musicGain.connect(masterGain);
+    // melodía con eco (delay con retroalimentación)
+    leadGain = AC.createGain(); leadGain.gain.value=0.9;
+    const dly=AC.createDelay(0.6); dly.delayTime.value=0.27;
+    const fb=AC.createGain(); fb.gain.value=0.22;
+    dly.connect(fb); fb.connect(dly);
+    leadGain.connect(musicGain);
+    leadGain.connect(dly); dly.connect(musicGain);
     noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
@@ -547,14 +652,16 @@ const SFX = {
   },
   enemyShoot(){ beep('square',500,220,0.12,0.1); },
 };
-// música: riff original con pedal en La (nada de melodías con copyright)
+// música: riff y melodía originales compuestos para este juego
 const RIFF=[0,0,12,0, 3,0,10,8, 0,0,12,0, 15,12,10,7];
+const LEAD=[7,null,3,5, 7,null,10,null, 7,null,5,3, 5,null,null,null,
+            7,null,3,5, 7,null,10,null, 12,null,10,7, 5,null,3,null];
 let musStep=0, musNext=0;
 function updateMusic(){
   if(!AC || !musicOn || state!=='playing') return;
   while(musNext < AC.currentTime+0.25){
     const t=Math.max(musNext, AC.currentTime);
-    const semis=RIFF[musStep];
+    const semis=RIFF[musStep%16];
     const f=55*Math.pow(2,semis/12);
     const o=AC.createOscillator(), gn=AC.createGain(), fl=AC.createBiquadFilter();
     o.type='sawtooth'; o.frequency.value=f;
@@ -574,7 +681,23 @@ function updateMusic(){
       s.connect(hf); hf.connect(hg); hg.connect(musicGain);
       s.start(t); s.stop(t+0.04);
     }
-    musStep=(musStep+1)%16;
+    if(musStep%8===4){ // caja
+      const s=AC.createBufferSource(); s.buffer=noiseBuf;
+      const bf=AC.createBiquadFilter(); bf.type='bandpass'; bf.frequency.value=1800; bf.Q.value=0.8;
+      const sg=AC.createGain(); sg.gain.setValueAtTime(0.22,t); sg.gain.exponentialRampToValueAtTime(0.001,t+0.09);
+      s.connect(bf); bf.connect(sg); sg.connect(musicGain);
+      s.start(t); s.stop(t+0.1);
+    }
+    const lead=LEAD[musStep];
+    if(lead!==null && lead!==undefined && leadGain){ // melodía
+      const lo=AC.createOscillator(), lg2=AC.createGain();
+      lo.type='square'; lo.frequency.value=440*Math.pow(2,lead/12);
+      lg2.gain.setValueAtTime(0.12,t);
+      lg2.gain.exponentialRampToValueAtTime(0.001,t+0.16);
+      lo.connect(lg2); lg2.connect(leadGain);
+      lo.start(t); lo.stop(t+0.18);
+    }
+    musStep=(musStep+1)%32;
     musNext=t+0.135;
   }
 }
@@ -1540,6 +1663,7 @@ function loop(now){
 makeWallTextures();
 makeCreatureSprites();
 makeItemSprites();
+makePosters();
 resetGame();
 setState('title');
 requestAnimationFrame(loop);
